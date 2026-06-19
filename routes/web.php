@@ -1,0 +1,66 @@
+<?php
+
+use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Admin\DashboardController as AdminDashboard;
+use App\Http\Controllers\Admin\BookletEntryController as AdminBookletController;
+use App\Http\Controllers\Admin\UserController as AdminUserController;
+use App\Http\Controllers\Admin\UniversityController;
+use App\Http\Controllers\Admin\VendorController;
+use App\Http\Controllers\Staff\DashboardController as StaffDashboard;
+use App\Http\Controllers\Staff\BookletEntryController as StaffBookletController;
+
+require __DIR__.'/auth.php';
+
+// Redirect root to login
+Route::get('/', function () {
+    return redirect()->route('login');
+});
+
+// Admin Routes
+Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(function () {
+    Route::get('/dashboard', [AdminDashboard::class, 'index'])->name('dashboard');
+
+    // Matrix
+    Route::get('/matrix', [AdminBookletController::class, 'matrix'])->name('matrix');
+
+    // Booklet Entries
+    // Booklet Entries
+    Route::get('/booklets', [AdminBookletController::class, 'index'])->name('booklets.index');
+    Route::get('/booklets/create', [AdminBookletController::class, 'create'])->name('booklets.create');
+    Route::post('/booklets', [AdminBookletController::class, 'store'])->name('booklets.store');
+    Route::get('/booklets/{bookletEntry}', [AdminBookletController::class, 'show'])->name('booklets.show');
+    Route::get('/booklets/{bookletEntry}/edit', [AdminBookletController::class, 'edit'])->name('booklets.edit');
+    Route::put('/booklets/{bookletEntry}', [AdminBookletController::class, 'update'])->name('booklets.update');
+
+    // Users (staff management)
+    Route::resource('users', AdminUserController::class);
+
+    // Universities
+    Route::resource('universities', UniversityController::class);
+
+    // Vendors
+    Route::resource('vendors', VendorController::class);
+    Route::post('/vendors/{vendor}/contacts', [VendorController::class, 'addContact'])->name('vendors.contacts.store');
+});
+
+// Staff Routes
+Route::prefix('staff')->name('staff.')->middleware(['auth', 'staff'])->group(function () {
+    Route::get('/dashboard', [StaffDashboard::class, 'index'])->name('dashboard');
+
+    // Matrix
+    Route::get('/matrix', [StaffBookletController::class, 'matrix'])->name('matrix');
+
+    // Booklet Entries
+    Route::get('/booklets', [StaffBookletController::class, 'index'])->name('booklets.index');
+    Route::get('/booklets/create', [StaffBookletController::class, 'create'])->name('booklets.create');
+    Route::post('/booklets', [StaffBookletController::class, 'store'])->name('booklets.store');
+    Route::get('/booklets/{bookletEntry}', [StaffBookletController::class, 'show'])->name('booklets.show');
+});
+
+// Redirect after login based on role
+Route::get('/dashboard', function () {
+    if (auth()->user()->isAdmin()) {
+        return redirect()->route('admin.dashboard');
+    }
+    return redirect()->route('staff.dashboard');
+})->middleware('auth')->name('dashboard');
