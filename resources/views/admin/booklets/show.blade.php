@@ -32,6 +32,14 @@
                     <dd class="text-sm font-medium text-gray-800 mt-1">{{ $bookletEntry->session_year }}</dd>
                 </div>
                 <div>
+                    <dt class="text-xs text-gray-500">Convocation</dt>
+                    <dd class="text-sm font-medium text-gray-800 mt-1">{{ $bookletEntry->convocation ?? '—' }}</dd>
+                </div>
+                <div>
+                    <dt class="text-xs text-gray-500">Degree Level</dt>
+                    <dd class="text-sm font-medium text-gray-800 mt-1">{{ ucfirst($bookletEntry->degree_level ?? '—') }}</dd>
+                </div>
+                <div>
                     <dt class="text-xs text-gray-500">Date Acquired</dt>
                     <dd class="text-sm font-medium text-gray-800 mt-1">{{ $bookletEntry->date_acquired?->format('d M Y') ?? '—' }}</dd>
                 </div>
@@ -72,6 +80,36 @@
     </div>
 
     <div class="space-y-6">
+        <!-- Payment -->
+        <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+            <h3 class="text-sm font-semibold text-gray-700 uppercase tracking-wide mb-4">Payment Status</h3>
+
+            @if($bookletEntry->payment?->status === 'paid')
+                <span class="px-2 py-1 bg-green-100 text-green-700 rounded-full text-xs font-medium">Paid</span>
+                <p class="text-xs text-gray-500 mt-2">Paid by {{ $bookletEntry->payment->paidBy->name ?? '—' }} on {{ $bookletEntry->payment->paid_at?->format('d M Y') }}</p>
+
+                <form method="POST" action="{{ route('admin.booklets.revertPaid', $bookletEntry) }}" class="mt-4">
+                    @csrf
+                    <button type="submit" class="bg-gray-200 text-gray-700 px-3 py-1.5 rounded-lg text-xs font-medium hover:bg-gray-300">
+                        Revert to Pending
+                    </button>
+                </form>
+            @elseif($bookletEntry->payment?->status === 'pending')
+                <span class="px-2 py-1 bg-yellow-100 text-yellow-700 rounded-full text-xs font-medium">Pending</span>
+                <p class="text-xs text-gray-500 mt-2">Requested by {{ $bookletEntry->payment->requestedBy->name ?? '—' }} on {{ $bookletEntry->payment->requested_at?->format('d M Y') }}</p>
+
+                <form method="POST" action="{{ route('admin.booklets.markPaid', $bookletEntry) }}" class="mt-4">
+                    @csrf
+                    <button type="submit" class="bg-green-600 text-white px-3 py-1.5 rounded-lg text-xs font-medium hover:bg-green-700">
+                        Mark as Paid
+                    </button>
+                </form>
+            @else
+                <span class="px-2 py-1 bg-gray-200 text-gray-700 rounded-full text-xs font-medium">Not Requested</span>
+            @endif
+        </div>
+
+        <!-- Vendor -->
         <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
             <h3 class="text-sm font-semibold text-gray-700 uppercase tracking-wide mb-4">Vendor</h3>
             <p class="text-sm font-medium text-gray-800">{{ $bookletEntry->vendor->name }}</p>

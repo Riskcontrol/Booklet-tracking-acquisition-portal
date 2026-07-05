@@ -13,6 +13,8 @@ class BookletEntry extends Model
         'university_id',
         'session',
         'session_year',
+        'convocation',
+        'degree_level',
         'booklet_link',
         'vendor_id',
         'upload_status',
@@ -34,6 +36,11 @@ class BookletEntry extends Model
     public function vendor()
     {
         return $this->belongsTo(Vendor::class);
+    }
+
+    public function payment()
+    {
+        return $this->hasOne(Payment::class);
     }
 
     public function createdBy()

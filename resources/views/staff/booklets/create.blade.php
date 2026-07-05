@@ -50,6 +50,32 @@
             </div>
 
             <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Convocation</label>
+                <select name="convocation"
+                        class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm">
+                    <option value="">Select Convocation</option>
+                    @foreach($convocations as $c)
+                        <option value="{{ $c }}" {{ old('convocation') == $c ? 'selected' : '' }}>
+                            {{ $c }}{{ $c == 1 ? 'st' : ($c == 2 ? 'nd' : ($c == 3 ? 'rd' : 'th')) }} Convocation
+                        </option>
+                    @endforeach
+                </select>
+                @error('convocation') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
+            </div>
+
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Degree Level</label>
+                <select name="degree_level"
+                        class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm">
+                    <option value="">Select Degree Level</option>
+                    <option value="undergraduate" {{ old('degree_level') == 'undergraduate' ? 'selected' : '' }}>Undergraduate</option>
+                    <option value="postgraduate" {{ old('degree_level') == 'postgraduate' ? 'selected' : '' }}>Postgraduate</option>
+                    <option value="both" {{ old('degree_level') == 'both' ? 'selected' : '' }}>Both</option>
+                </select>
+                @error('degree_level') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
+            </div>
+
+            <div>
                 <label class="block text-sm font-medium text-gray-700 mb-1">Booklet Link</label>
                 <input type="url" name="booklet_link" value="{{ old('booklet_link') }}"
                        placeholder="https://..."
@@ -94,6 +120,15 @@
                           class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm">{{ old('remarks') }}</textarea>
                 @error('remarks') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
             </div>
+        </div>
+
+        <!-- Payment Request -->
+        <div class="mt-6 p-4 bg-blue-50 border border-blue-200 rounded-lg">
+            <label class="flex items-center gap-2">
+                <input type="checkbox" name="request_payment" value="1" class="w-4 h-4">
+                <span class="text-sm font-medium text-gray-800">Request payment for this booklet entry now</span>
+            </label>
+            <p class="text-xs text-gray-500 mt-1 ml-6">This will notify the admin to review and approve payment.</p>
         </div>
 
         <div class="mt-6 flex gap-3">

@@ -34,5 +34,10 @@ return [
             'channel' => env('SLACK_BOT_USER_DEFAULT_CHANNEL'),
         ],
     ],
+    
+    'payment_alerts' => [
+        'email_1' => env('PAYMENT_REQUEST_EMAIL_1'),
+        'email_2' => env('PAYMENT_REQUEST_EMAIL_2'),
+    ],
 
 ];

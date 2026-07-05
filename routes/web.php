@@ -31,6 +31,8 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(fun
     Route::get('/booklets/{bookletEntry}', [AdminBookletController::class, 'show'])->name('booklets.show');
     Route::get('/booklets/{bookletEntry}/edit', [AdminBookletController::class, 'edit'])->name('booklets.edit');
     Route::put('/booklets/{bookletEntry}', [AdminBookletController::class, 'update'])->name('booklets.update');
+    Route::post('/booklets/{bookletEntry}/mark-paid', [AdminBookletController::class, 'markPaid'])->name('booklets.markPaid');
+    Route::post('/booklets/{bookletEntry}/revert-paid', [AdminBookletController::class, 'revertPaid'])->name('booklets.revertPaid');
 
     // Users (staff management)
     Route::resource('users', AdminUserController::class);
@@ -55,6 +57,8 @@ Route::prefix('staff')->name('staff.')->middleware(['auth', 'staff'])->group(fun
     Route::get('/booklets/create', [StaffBookletController::class, 'create'])->name('booklets.create');
     Route::post('/booklets', [StaffBookletController::class, 'store'])->name('booklets.store');
     Route::get('/booklets/{bookletEntry}', [StaffBookletController::class, 'show'])->name('booklets.show');
+    Route::get('/booklets/{bookletEntry}/edit', [StaffBookletController::class, 'edit'])->name('booklets.edit');
+    Route::put('/booklets/{bookletEntry}', [StaffBookletController::class, 'update'])->name('booklets.update');
 });
 
 // Redirect after login based on role

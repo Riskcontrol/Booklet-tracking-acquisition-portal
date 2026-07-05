@@ -78,11 +78,11 @@
                     @else
                         <span class="px-2 py-1 bg-yellow-100 text-yellow-700 rounded-full text-xs font-medium">Not Uploaded</span>
                     @endif
-                </td>
-                <td class="px-6 py-4 text-gray-600">{{ $booklet->date_acquired?->format('d M Y') ?? '—' }}</td>
-                <td class="px-6 py-4">
+             <td class="px-6 py-4 flex gap-3">
                     <a href="{{ route('staff.booklets.show', $booklet) }}"
                        class="text-blue-600 hover:underline text-xs">View</a>
+                    <a href="{{ route('staff.booklets.edit', $booklet) }}"
+                       class="text-yellow-600 hover:underline text-xs">Edit</a>
                 </td>
             </tr>
             @empty

@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\BookletEntry;
 use App\Models\University;
 use App\Models\Vendor;
+use App\Models\Payment;
 use App\Models\AuditLog;
 use Illuminate\Http\Request;
 
@@ -13,7 +14,7 @@ class BookletEntryController extends Controller
 {
     public function index(Request $request)
     {
-        $query = BookletEntry::with(['university', 'vendor']);
+        $query = BookletEntry::with(['university', 'vendor', 'payment']);
 
         if ($request->filled('university_id')) {
             $query->where('university_id', $request->university_id);
@@ -49,8 +50,9 @@ class BookletEntryController extends Controller
         $universities = University::all();
         $vendors      = Vendor::where('status', 'active')->get();
         $years        = range(2000, date('Y'));
+        $convocations = range(1, 50);
 
-        return view('admin.booklets.create', compact('universities', 'vendors', 'years'));
+        return view('admin.booklets.create', compact('universities', 'vendors', 'years', 'convocations'));
     }
 
     public function store(Request $request)
@@ -59,6 +61,8 @@ class BookletEntryController extends Controller
             'university_id'    => 'required|exists:universities,id',
             'session'          => 'required|string',
             'session_year'     => 'required|integer|min:2000|max:' . date('Y'),
+            'convocation'      => 'nullable|string',
+            'degree_level'     => 'nullable|in:undergraduate,postgraduate,both',
             'booklet_link'     => 'nullable|url',
             'vendor_id'        => 'required|exists:vendors,id',
             'upload_status'    => 'required|in:uploaded,not_uploaded',
@@ -70,6 +74,11 @@ class BookletEntryController extends Controller
         $data['created_by'] = auth()->id();
 
         $booklet = BookletEntry::create($data);
+
+        Payment::create([
+            'booklet_entry_id' => $booklet->id,
+            'status'           => 'not_requested',
+        ]);
 
         AuditLog::create([
             'user_id'      => auth()->id(),
@@ -109,7 +118,7 @@ class BookletEntryController extends Controller
 
     public function show(BookletEntry $bookletEntry)
     {
-        $bookletEntry->load(['university', 'vendor.contacts', 'createdBy']);
+        $bookletEntry->load(['university', 'vendor.contacts', 'payment', 'createdBy']);
         return view('admin.booklets.show', compact('bookletEntry'));
     }
 
@@ -117,7 +126,11 @@ class BookletEntryController extends Controller
     {
         $universities = University::all();
         $vendors      = Vendor::all();
-        return view('admin.booklets.edit', compact('bookletEntry', 'universities', 'vendors'));
+        $years        = range(2000, date('Y'));
+        $convocations = range(1, 50);
+        $bookletEntry->load('payment');
+
+        return view('admin.booklets.edit', compact('bookletEntry', 'universities', 'vendors', 'years', 'convocations'));
     }
 
     public function update(Request $request, BookletEntry $bookletEntry)
@@ -126,6 +139,8 @@ class BookletEntryController extends Controller
             'university_id'  => 'required|exists:universities,id',
             'session'        => 'required|string',
             'session_year'   => 'required|integer|min:2000|max:' . date('Y'),
+            'convocation'    => 'nullable|string',
+            'degree_level'   => 'nullable|in:undergraduate,postgraduate,both',
             'booklet_link'   => 'nullable|url',
             'vendor_id'      => 'required|exists:vendors,id',
             'upload_status'  => 'required|in:uploaded,not_uploaded',
@@ -149,5 +164,57 @@ class BookletEntryController extends Controller
         ]);
 
         return redirect()->route('admin.booklets.index')->with('success', 'Booklet entry updated successfully.');
+    }
+
+    public function markPaid(BookletEntry $bookletEntry)
+    {
+        $payment = $bookletEntry->payment;
+
+        if (!$payment) {
+            return back()->with('error', 'No payment record found for this entry.');
+        }
+
+        $payment->update([
+            'status'  => 'paid',
+            'paid_by' => auth()->id(),
+            'paid_at' => now(),
+        ]);
+
+        AuditLog::create([
+            'user_id'      => auth()->id(),
+            'action'       => 'marked_paid',
+            'model_type'   => 'Payment',
+            'model_id'     => $payment->id,
+            'changes'      => ['status' => 'paid'],
+            'performed_at' => now(),
+        ]);
+
+        return back()->with('success', 'Payment marked as paid.');
+    }
+
+    public function revertPaid(BookletEntry $bookletEntry)
+    {
+        $payment = $bookletEntry->payment;
+
+        if (!$payment) {
+            return back()->with('error', 'No payment record found for this entry.');
+        }
+
+        $payment->update([
+            'status'  => 'pending',
+            'paid_by' => null,
+            'paid_at' => null,
+        ]);
+
+        AuditLog::create([
+            'user_id'      => auth()->id(),
+            'action'       => 'reverted_payment',
+            'model_type'   => 'Payment',
+            'model_id'     => $payment->id,
+            'changes'      => ['status' => 'pending'],
+            'performed_at' => now(),
+        ]);
+
+        return back()->with('success', 'Payment reverted to pending.');
     }
 }
