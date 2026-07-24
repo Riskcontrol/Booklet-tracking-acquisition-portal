@@ -73,7 +73,7 @@
     </div>
 
     <div class="space-y-6">
-        <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+       <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
             <h3 class="text-sm font-semibold text-gray-700 uppercase tracking-wide mb-4">Payment Status</h3>
             @if($bookletEntry->payment?->status === 'paid')
                 <span class="px-2 py-1 bg-green-100 text-green-700 rounded-full text-xs font-medium">Paid</span>
@@ -81,6 +81,12 @@
             @elseif($bookletEntry->payment?->status === 'pending')
                 <span class="px-2 py-1 bg-yellow-100 text-yellow-700 rounded-full text-xs font-medium">Pending</span>
                 <p class="text-xs text-gray-500 mt-2">Requested on {{ $bookletEntry->payment->requested_at?->format('d M Y') }}</p>
+                <form method="POST" action="{{ route('staff.booklets.remind', $bookletEntry) }}" class="mt-4">
+                    @csrf
+                    <button type="submit" class="bg-yellow-500 text-white px-3 py-1.5 rounded-lg text-xs font-medium hover:bg-yellow-600">
+                        Send Reminder to Admin
+                    </button>
+                </form>
             @else
                 <span class="px-2 py-1 bg-gray-200 text-gray-700 rounded-full text-xs font-medium">Not Requested</span>
             @endif

@@ -10,20 +10,15 @@ class DashboardController extends Controller
 {
     public function index()
     {
-        $totalBooklets    = BookletEntry::where('created_by', auth()->id())->count();
-        $totalUploaded    = BookletEntry::where('created_by', auth()->id())->where('upload_status', 'uploaded')->count();
-        $totalNotUploaded = BookletEntry::where('created_by', auth()->id())->where('upload_status', 'not_uploaded')->count();
+        $totalUploaded    = BookletEntry::where('upload_status', 'uploaded')->count();
         $universities     = University::withCount('bookletEntries')->get();
-        $recentBooklets   = BookletEntry::with(['university', 'vendor'])
-                            ->where('created_by', auth()->id())
+        $recentBooklets   = BookletEntry::with(['university', 'vendor', 'payment'])
                             ->latest()
                             ->take(5)
                             ->get();
 
         return view('staff.dashboard', compact(
-            'totalBooklets',
             'totalUploaded',
-            'totalNotUploaded',
             'universities',
             'recentBooklets'
         ));

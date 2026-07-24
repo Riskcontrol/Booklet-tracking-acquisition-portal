@@ -53,6 +53,12 @@
             <a href="{{ route('admin.users.index') }}" class="flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium {{ request()->routeIs('admin.users.*') ? 'bg-blue-600 text-white' : 'text-gray-300 hover:bg-gray-800' }}">
                 Staff Accounts
             </a>
+            <a href="{{ route('admin.audit.index') }}" class="flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium {{ request()->routeIs('admin.audit.*') ? 'bg-blue-600 text-white' : 'text-gray-300 hover:bg-gray-800' }}">
+                Audit Log
+            </a>
+            <a href="{{ route('admin.payment.history') }}" class="flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium {{ request()->routeIs('admin.payment.*') ? 'bg-blue-600 text-white' : 'text-gray-300 hover:bg-gray-800' }}">
+                Payment History
+            </a>
         </nav>
         <div class="px-4 py-4 border-t border-gray-700">
             <p class="text-xs text-gray-400 mb-2">{{ auth()->user()->name }}</p>

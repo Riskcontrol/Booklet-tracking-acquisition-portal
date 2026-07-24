@@ -34,6 +34,11 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(fun
     Route::post('/booklets/{bookletEntry}/mark-paid', [AdminBookletController::class, 'markPaid'])->name('booklets.markPaid');
     Route::post('/booklets/{bookletEntry}/revert-paid', [AdminBookletController::class, 'revertPaid'])->name('booklets.revertPaid');
 
+   // Audit Log
+    Route::get('/audit-logs', [AdminDashboard::class, 'auditLogs'])->name('audit.index');
+    // Payment History
+    Route::get('/payment-history', [AdminDashboard::class, 'paymentHistory'])->name('payment.history');
+    
     // Users (staff management)
     Route::resource('users', AdminUserController::class);
 
@@ -48,6 +53,12 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(fun
 // Staff Routes
 Route::prefix('staff')->name('staff.')->middleware(['auth', 'staff'])->group(function () {
     Route::get('/dashboard', [StaffDashboard::class, 'index'])->name('dashboard');
+    // Vendors
+    Route::get('/vendors', [App\Http\Controllers\Staff\VendorController::class, 'index'])->name('vendors.index');
+    Route::get('/vendors/create', [App\Http\Controllers\Staff\VendorController::class, 'create'])->name('vendors.create');
+    Route::post('/vendors', [App\Http\Controllers\Staff\VendorController::class, 'store'])->name('vendors.store');
+    Route::get('/vendors/{vendor}', [App\Http\Controllers\Staff\VendorController::class, 'show'])->name('vendors.show');
+    Route::post('/vendors/{vendor}/contacts', [App\Http\Controllers\Staff\VendorController::class, 'addContact'])->name('vendors.contacts.store');
 
     // Matrix
     Route::get('/matrix', [StaffBookletController::class, 'matrix'])->name('matrix');
@@ -59,6 +70,7 @@ Route::prefix('staff')->name('staff.')->middleware(['auth', 'staff'])->group(fun
     Route::get('/booklets/{bookletEntry}', [StaffBookletController::class, 'show'])->name('booklets.show');
     Route::get('/booklets/{bookletEntry}/edit', [StaffBookletController::class, 'edit'])->name('booklets.edit');
     Route::put('/booklets/{bookletEntry}', [StaffBookletController::class, 'update'])->name('booklets.update');
+    Route::post('/booklets/{bookletEntry}/remind', [StaffBookletController::class, 'sendReminder'])->name('booklets.remind');
 });
 
 // Redirect after login based on role

@@ -8,7 +8,9 @@ use App\Models\University;
 use App\Models\Vendor;
 use App\Models\Payment;
 use App\Models\AuditLog;
+use App\Mail\PaymentApproved;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Mail;
 
 class BookletEntryController extends Controller
 {
@@ -40,7 +42,7 @@ class BookletEntryController extends Controller
 
         $booklets      = $query->latest()->paginate(20);
         $universities  = University::all();
-        $years         = range(2000, date('Y'));
+        $years         = range(1970, date('Y'));
 
         return view('admin.booklets.index', compact('booklets', 'universities', 'years'));
     }
@@ -49,10 +51,9 @@ class BookletEntryController extends Controller
     {
         $universities = University::all();
         $vendors      = Vendor::where('status', 'active')->get();
-        $years        = range(2000, date('Y'));
-        $convocations = range(1, 50);
+        $years        = range(1970, date('Y'));
 
-        return view('admin.booklets.create', compact('universities', 'vendors', 'years', 'convocations'));
+        return view('admin.booklets.create', compact('universities', 'vendors', 'years'));
     }
 
     public function store(Request $request)
@@ -60,7 +61,7 @@ class BookletEntryController extends Controller
         $request->validate([
             'university_id'    => 'required|exists:universities,id',
             'session'          => 'required|string',
-            'session_year'     => 'required|integer|min:2000|max:' . date('Y'),
+            'session_year'     => 'required|integer|min:1970|max:' . date('Y'),
             'convocation'      => 'nullable|string',
             'degree_level'     => 'nullable|in:undergraduate,postgraduate,both',
             'booklet_link'     => 'nullable|url',
@@ -94,12 +95,13 @@ class BookletEntryController extends Controller
 
     public function matrix()
     {
-        $universities = University::orderBy('zone')->orderBy('category')->orderBy('name')->get();
+        $universities = University::orderBy('category')->orderBy('name')->get();
 
-        $startYear = 2000;
+        $startYear = 1970;
         $endYear   = (int) date('Y');
         $sessions  = [];
         for ($y = $startYear; $y <= $endYear; $y++) {
+            $sessions[] = (string) $y;
             $sessions[] = $y . '/' . ($y + 1);
         }
 
@@ -111,9 +113,7 @@ class BookletEntryController extends Controller
             $map[$entry->university_id][$entry->session] = $entry->booklet_link;
         }
 
-        $grouped = $universities->groupBy(['zone', 'category']);
-
-        return view('admin.booklets.matrix', compact('grouped', 'sessions', 'map'));
+        return view('admin.booklets.matrix', compact('universities', 'sessions', 'map'));
     }
 
     public function show(BookletEntry $bookletEntry)
@@ -124,21 +124,32 @@ class BookletEntryController extends Controller
 
     public function edit(BookletEntry $bookletEntry)
     {
+        // Lock editing if paid
+        if ($bookletEntry->payment?->status === 'paid') {
+            return redirect()->route('admin.booklets.show', $bookletEntry)
+                ->with('error', 'This entry cannot be edited because payment has been confirmed.');
+        }
+
         $universities = University::all();
         $vendors      = Vendor::all();
-        $years        = range(2000, date('Y'));
-        $convocations = range(1, 50);
+        $years        = range(1970, date('Y'));
         $bookletEntry->load('payment');
 
-        return view('admin.booklets.edit', compact('bookletEntry', 'universities', 'vendors', 'years', 'convocations'));
+        return view('admin.booklets.edit', compact('bookletEntry', 'universities', 'vendors', 'years'));
     }
 
     public function update(Request $request, BookletEntry $bookletEntry)
     {
+        // Lock editing if paid
+        if ($bookletEntry->payment?->status === 'paid') {
+            return redirect()->route('admin.booklets.show', $bookletEntry)
+                ->with('error', 'This entry cannot be edited because payment has been confirmed.');
+        }
+
         $request->validate([
             'university_id'  => 'required|exists:universities,id',
             'session'        => 'required|string',
-            'session_year'   => 'required|integer|min:2000|max:' . date('Y'),
+            'session_year'   => 'required|integer|min:1970|max:' . date('Y'),
             'convocation'    => 'nullable|string',
             'degree_level'   => 'nullable|in:undergraduate,postgraduate,both',
             'booklet_link'   => 'nullable|url',
@@ -185,11 +196,18 @@ class BookletEntryController extends Controller
             'action'       => 'marked_paid',
             'model_type'   => 'Payment',
             'model_id'     => $payment->id,
-            'changes'      => ['status' => 'paid'],
+            'changes'      => ['status' => 'paid', 'timestamp' => now()->toDateTimeString()],
             'performed_at' => now(),
         ]);
 
-        return back()->with('success', 'Payment marked as paid.');
+        // Email the staff who requested payment
+        $bookletEntry->load(['university', 'vendor', 'payment.requestedBy']);
+        $staffEmail = $bookletEntry->payment->requestedBy?->email;
+        if ($staffEmail) {
+            Mail::to($staffEmail)->send(new PaymentApproved($bookletEntry, 'approved'));
+        }
+
+        return back()->with('success', 'Payment marked as paid and staff notified.');
     }
 
     public function revertPaid(BookletEntry $bookletEntry)
@@ -199,6 +217,8 @@ class BookletEntryController extends Controller
         if (!$payment) {
             return back()->with('error', 'No payment record found for this entry.');
         }
+
+        $staffEmail = $bookletEntry->payment->requestedBy?->email;
 
         $payment->update([
             'status'  => 'pending',
@@ -211,10 +231,16 @@ class BookletEntryController extends Controller
             'action'       => 'reverted_payment',
             'model_type'   => 'Payment',
             'model_id'     => $payment->id,
-            'changes'      => ['status' => 'pending'],
+            'changes'      => ['status' => 'reverted_to_pending', 'timestamp' => now()->toDateTimeString()],
             'performed_at' => now(),
         ]);
 
-        return back()->with('success', 'Payment reverted to pending.');
+        // Email the staff who requested payment
+        $bookletEntry->load(['university', 'vendor']);
+        if ($staffEmail) {
+            Mail::to($staffEmail)->send(new PaymentApproved($bookletEntry, 'reverted'));
+        }
+
+        return back()->with('success', 'Payment reverted to pending and staff notified.');
     }
 }

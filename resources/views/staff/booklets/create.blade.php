@@ -42,7 +42,7 @@
                 <select name="session_year" required
                         class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm">
                     <option value="">Select Year</option>
-                    @foreach($years as $year)
+                    @foreach(range(1970, date('Y')) as $year)
                         <option value="{{ $year }}" {{ old('session_year') == $year ? 'selected' : '' }}>{{ $year }}</option>
                     @endforeach
                 </select>
@@ -54,11 +54,20 @@
                 <select name="convocation"
                         class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm">
                     <option value="">Select Convocation</option>
-                    @foreach($convocations as $c)
+                    @for($c = 1; $c <= 1000; $c++)
+                        @php
+                            $suffix = match(true) {
+                                $c % 100 >= 11 && $c % 100 <= 13 => 'th',
+                                $c % 10 === 1 => 'st',
+                                $c % 10 === 2 => 'nd',
+                                $c % 10 === 3 => 'rd',
+                                default => 'th'
+                            };
+                        @endphp
                         <option value="{{ $c }}" {{ old('convocation') == $c ? 'selected' : '' }}>
-                            {{ $c }}{{ $c == 1 ? 'st' : ($c == 2 ? 'nd' : ($c == 3 ? 'rd' : 'th')) }} Convocation
+                            {{ $c }}{{ $suffix }} Convocation
                         </option>
-                    @endforeach
+                    @endfor
                 </select>
                 @error('convocation') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
             </div>

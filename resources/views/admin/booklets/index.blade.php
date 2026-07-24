@@ -59,6 +59,7 @@
                 <th class="px-6 py-3 text-left">Year</th>
                 <th class="px-6 py-3 text-left">Vendor</th>
                 <th class="px-6 py-3 text-left">Upload Status</th>
+                <th class="px-6 py-3 text-left">Payment</th>
                 <th class="px-6 py-3 text-left">Date Acquired</th>
                 <th class="px-6 py-3 text-left">Actions</th>
             </tr>
@@ -77,6 +78,15 @@
                         <span class="px-2 py-1 bg-yellow-100 text-yellow-700 rounded-full text-xs font-medium">Not Uploaded</span>
                     @endif
                 </td>
+                <td class="px-6 py-4">
+                    @if($booklet->payment?->status === 'paid')
+                        <span class="px-2 py-1 bg-green-100 text-green-700 rounded-full text-xs font-medium">Paid</span>
+                    @elseif($booklet->payment?->status === 'pending')
+                        <span class="px-2 py-1 bg-yellow-100 text-yellow-700 rounded-full text-xs font-medium">Pending</span>
+                    @else
+                        <span class="px-2 py-1 bg-gray-200 text-gray-600 rounded-full text-xs font-medium">Not Requested</span>
+                    @endif
+                </td>
                 <td class="px-6 py-4 text-gray-600">{{ $booklet->date_acquired?->format('d M Y') ?? '—' }}</td>
                 <td class="px-6 py-4 flex gap-3">
                     <a href="{{ route('admin.booklets.show', $booklet) }}" class="text-blue-600 hover:underline text-xs">View</a>
@@ -85,7 +95,7 @@
             </tr>
             @empty
             <tr>
-                <td colspan="7" class="px-6 py-8 text-center text-gray-400">No booklet entries found.</td>
+                <td colspan="8" class="px-6 py-8 text-center text-gray-400">No booklet entries found.</td>
             </tr>
             @endforelse
         </tbody>

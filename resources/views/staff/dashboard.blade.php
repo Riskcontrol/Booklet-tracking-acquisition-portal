@@ -6,23 +6,13 @@
     <p class="text-sm text-gray-500 mt-1">Welcome back, {{ auth()->user()->name }}</p>
 </div>
 
-<!-- Stats Bar -->
-<div class="grid grid-cols-3 gap-4 mb-8">
+<div class="grid grid-cols-1 gap-4 mb-8">
     <div class="bg-white rounded-xl p-5 shadow-sm border border-gray-200">
-        <p class="text-xs text-gray-500 uppercase tracking-wide">My Total Entries</p>
-        <p class="text-3xl font-bold text-gray-800 mt-1">{{ $totalBooklets }}</p>
-    </div>
-    <div class="bg-white rounded-xl p-5 shadow-sm border border-gray-200">
-        <p class="text-xs text-gray-500 uppercase tracking-wide">Uploaded</p>
+        <p class="text-xs text-gray-500 uppercase tracking-wide">Total Uploaded Booklets</p>
         <p class="text-3xl font-bold text-green-600 mt-1">{{ $totalUploaded }}</p>
-    </div>
-    <div class="bg-white rounded-xl p-5 shadow-sm border border-gray-200">
-        <p class="text-xs text-gray-500 uppercase tracking-wide">Not Uploaded</p>
-        <p class="text-3xl font-bold text-yellow-500 mt-1">{{ $totalNotUploaded }}</p>
     </div>
 </div>
 
-<!-- Recent Entries -->
 <div class="bg-white rounded-xl shadow-sm border border-gray-200">
     <div class="px-6 py-4 border-b border-gray-200 flex items-center justify-between">
         <h3 class="text-base font-semibold text-gray-800">Recent Entries</h3>
@@ -53,8 +43,10 @@
                 <td class="px-6 py-4">
                     @if($booklet->payment?->status === 'paid')
                         <span class="px-2 py-1 bg-green-100 text-green-700 rounded-full text-xs font-medium">Paid</span>
+                    @elseif($booklet->payment?->status === 'pending')
+                        <span class="px-2 py-1 bg-yellow-100 text-yellow-700 rounded-full text-xs font-medium">Pending</span>
                     @else
-                        <span class="px-2 py-1 bg-red-100 text-red-700 rounded-full text-xs font-medium">Unpaid</span>
+                        <span class="px-2 py-1 bg-gray-200 text-gray-600 rounded-full text-xs font-medium">Not Requested</span>
                     @endif
                 </td>
                 <td class="px-6 py-4">

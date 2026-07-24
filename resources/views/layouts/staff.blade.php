@@ -47,6 +47,9 @@
             <a href="{{ route('staff.booklets.create') }}" class="flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium {{ request()->routeIs('staff.booklets.create') ? 'bg-blue-600 text-white' : 'text-gray-300 hover:bg-gray-800' }}">
                 Add New Entry
             </a>
+            <a href="{{ route('staff.vendors.index') }}" class="flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium {{ request()->routeIs('staff.vendors.*') ? 'bg-blue-600 text-white' : 'text-gray-300 hover:bg-gray-800' }}">
+                Vendors
+            </a>
         </nav>
         <div class="px-4 py-4 border-t border-gray-700">
             <p class="text-xs text-gray-400 mb-2">{{ auth()->user()->name }}</p>

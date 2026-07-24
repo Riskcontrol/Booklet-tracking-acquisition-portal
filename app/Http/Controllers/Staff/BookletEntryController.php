@@ -42,19 +42,20 @@ class BookletEntryController extends Controller
 
         $booklets     = $query->latest()->paginate(20);
         $universities = University::all();
-        $years        = range(2000, date('Y'));
+        $years        = range(1970, date('Y'));
 
         return view('staff.booklets.index', compact('booklets', 'universities', 'years'));
     }
 
     public function matrix()
     {
-        $universities = University::orderBy('zone')->orderBy('category')->orderBy('name')->get();
+        $universities = University::orderBy('category')->orderBy('name')->get();
 
-        $startYear = 2000;
+        $startYear = 1970;
         $endYear   = (int) date('Y');
         $sessions  = [];
         for ($y = $startYear; $y <= $endYear; $y++) {
+            $sessions[] = (string) $y;
             $sessions[] = $y . '/' . ($y + 1);
         }
 
@@ -66,19 +67,16 @@ class BookletEntryController extends Controller
             $map[$entry->university_id][$entry->session] = $entry->booklet_link;
         }
 
-        $grouped = $universities->groupBy(['zone', 'category']);
-
-        return view('staff.booklets.matrix', compact('grouped', 'sessions', 'map'));
+        return view('staff.booklets.matrix', compact('universities', 'sessions', 'map'));
     }
 
     public function create()
     {
         $universities = University::all();
         $vendors      = Vendor::where('status', 'active')->get();
-        $years        = range(2000, date('Y'));
-        $convocations = range(1, 50);
+        $years        = range(1970, date('Y'));
 
-        return view('staff.booklets.create', compact('universities', 'vendors', 'years', 'convocations'));
+        return view('staff.booklets.create', compact('universities', 'vendors', 'years'));
     }
 
     public function store(Request $request)
@@ -86,7 +84,7 @@ class BookletEntryController extends Controller
         $request->validate([
             'university_id'    => 'required|exists:universities,id',
             'session'          => 'required|string',
-            'session_year'     => 'required|integer|min:2000|max:' . date('Y'),
+            'session_year'     => 'required|integer|min:1970|max:' . date('Y'),
             'convocation'      => 'nullable|string',
             'degree_level'     => 'nullable|in:undergraduate,postgraduate,both',
             'booklet_link'     => 'nullable|url',
@@ -130,21 +128,30 @@ class BookletEntryController extends Controller
 
     public function edit(BookletEntry $bookletEntry)
     {
+        if ($bookletEntry->payment?->status === 'paid') {
+            return redirect()->route('staff.booklets.show', $bookletEntry)
+                ->with('error', 'This entry cannot be edited because payment has been confirmed.');
+        }
+
         $universities = University::all();
         $vendors      = Vendor::where('status', 'active')->get();
-        $years        = range(2000, date('Y'));
-        $convocations = range(1, 50);
+        $years        = range(1970, date('Y'));
         $bookletEntry->load('payment');
 
-        return view('staff.booklets.edit', compact('bookletEntry', 'universities', 'vendors', 'years', 'convocations'));
+        return view('staff.booklets.edit', compact('bookletEntry', 'universities', 'vendors', 'years'));
     }
 
     public function update(Request $request, BookletEntry $bookletEntry)
     {
+        if ($bookletEntry->payment?->status === 'paid') {
+            return redirect()->route('staff.booklets.show', $bookletEntry)
+                ->with('error', 'This entry cannot be edited because payment has been confirmed.');
+        }
+
         $request->validate([
             'university_id'    => 'required|exists:universities,id',
             'session'          => 'required|string',
-            'session_year'     => 'required|integer|min:2000|max:' . date('Y'),
+            'session_year'     => 'required|integer|min:1970|max:' . date('Y'),
             'convocation'      => 'nullable|string',
             'degree_level'     => 'nullable|in:undergraduate,postgraduate,both',
             'booklet_link'     => 'nullable|url',
@@ -197,7 +204,7 @@ class BookletEntryController extends Controller
             'requested_at' => now(),
         ]);
 
-        $bookletEntry->load('payment');
+        $bookletEntry->load(['university', 'vendor', 'payment.requestedBy']);
 
         $recipients = array_filter([
             config('services.payment_alerts.email_1'),
@@ -207,5 +214,35 @@ class BookletEntryController extends Controller
         if (!empty($recipients)) {
             Mail::to($recipients)->send(new PaymentRequested($bookletEntry));
         }
+    }
+    public function sendReminder(BookletEntry $bookletEntry)
+    {
+        $payment = $bookletEntry->payment;
+
+        if (!$payment || $payment->status !== 'pending') {
+            return back()->with('error', 'No pending payment request found for this entry.');
+        }
+
+        $bookletEntry->load(['university', 'vendor', 'payment.requestedBy']);
+
+        $recipients = array_filter([
+            config('services.payment_alerts.email_1'),
+            config('services.payment_alerts.email_2'),
+        ]);
+
+        if (!empty($recipients)) {
+            Mail::to($recipients)->send(new PaymentRequested($bookletEntry));
+        }
+
+        AuditLog::create([
+            'user_id'      => auth()->id(),
+            'action'       => 'sent_reminder',
+            'model_type'   => 'Payment',
+            'model_id'     => $payment->id,
+            'changes'      => ['action' => 'Payment reminder sent to admin at ' . now()->toDateTimeString()],
+            'performed_at' => now(),
+        ]);
+
+        return back()->with('success', 'Reminder sent to admin successfully.');
     }
 }
