@@ -16,7 +16,7 @@
 <body>
     <div class="container">
         <div class="header">
-            <h2 style="margin:0;">Payment Request — Peldarg Academy</h2>
+            <h2 style="margin:0;">Payment Request — Risk Control Services</h2>
         </div>
         <div class="body">
             <p>A staff member has requested payment for the following booklet entry:</p>

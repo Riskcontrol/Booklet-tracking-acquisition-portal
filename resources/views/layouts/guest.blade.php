@@ -4,8 +4,7 @@
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
 
-        <title>{{ config('app.name', 'Laravel') }}</title>
-        <link rel="icon" type="image/jpeg" href="{{ asset('images/logo.jpg') }}">
+        <title>{{ config('app.name', 'Risk Control Services') }}</title>
 
         <!-- Fonts -->
         <link rel="preconnect" href="https://fonts.bunny.net">
@@ -18,7 +17,7 @@
         <div class="min-h-screen flex flex-col sm:justify-center items-center pt-6 sm:pt-0 bg-gray-100">
             <div>
                 <a href="/">
-                    <img src="{{ asset('images/logo.jpg') }}" alt="Peldarg Academy" class="w-20 h-20 rounded-full object-cover">
+                    <div class="w-20 h-20 rounded-full bg-blue-600 text-white flex items-center justify-center text-xl font-bold">RCS</div>
                 </a>
             </div>
 

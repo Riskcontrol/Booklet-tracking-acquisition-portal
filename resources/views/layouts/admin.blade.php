@@ -4,7 +4,6 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{{ config('app.name') }} — Admin</title>
-    <link rel="icon" type="image/jpeg" href="{{ asset('images/logo.jpg') }}">
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
@@ -17,7 +16,7 @@
 
     <!-- Mobile top bar -->
     <div class="lg:hidden fixed top-0 left-0 right-0 h-14 bg-gray-900 text-white flex items-center justify-between px-4 z-30">
-        <span class="font-bold text-sm">Peldarg Academy</span>
+        <span class="font-bold text-sm">Risk Control Services</span>
         <button onclick="document.getElementById('sidebar').classList.toggle('-translate-x-full')" class="p-2">
             <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
@@ -35,10 +34,10 @@
     <div id="sidebar" class="fixed inset-y-0 left-0 w-64 bg-gray-900 text-white flex flex-col z-30 transform -translate-x-full lg:translate-x-0 transition-transform duration-200">
 
         <div class="px-6 py-5 border-b border-gray-700 mt-14 lg:mt-0 flex items-center gap-3">
-            <img src="{{ asset('images/logo.jpg') }}" alt="Peldarg Academy" class="w-10 h-10 rounded-full object-cover">
+            <div class="w-10 h-10 rounded-full bg-blue-600 text-white flex items-center justify-center text-xs font-bold">RCS</div>
 
             <div>
-                <h1 class="text-sm font-bold leading-tight">Peldarg Academy</h1>
+                <h1 class="text-sm font-bold leading-tight">Risk Control Services</h1>
                 <p class="text-xs text-gray-400 mt-1">Admin Portal</p>
             </div>
         </div>
